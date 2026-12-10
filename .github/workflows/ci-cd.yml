@@ -1,0 +1,65 @@
+name: Pipeline CI/CD Machiwis Food
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  integracion-continua:
+    name: CI - Validar Frontend y Backend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar y compilar Frontend (React + Vite)
+        working-directory: restaurante/frontend
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'http://localhost:3000' }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Instalar dependencias y verificar sintaxis del Backend
+        working-directory: restaurante/backend
+        run: |
+          npm ci --omit=dev
+          node --check src/server.js
+
+      - name: Subir artefacto compilado del Frontend
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: restaurante/frontend/dist
+
+  despliegue-backend:
+    name: CD - Desplegar Backend en Azure App Service
+    needs: integracion-continua
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Instalar dependencias de producción
+        working-directory: restaurante/backend
+        run: npm ci --omit=dev
+
+      - name: Desplegar en Azure Web App
+        if: env.HAS_AZURE_PROFILE == 'true'
+        env:
+          HAS_AZURE_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE != '' }}
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: 'machiwis-food-api'
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: 'restaurante/backend'
