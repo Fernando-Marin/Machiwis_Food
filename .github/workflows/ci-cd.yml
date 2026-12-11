@@ -21,19 +21,33 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Instalar y compilar Frontend (React + Vite)
+      - name: Instalar dependencias del Frontend
+        working-directory: frontend
+        run: npm ci
+
+      - name: Instalar dependencias de producción del Backend
+        working-directory: backend
+        run: npm ci --omit=dev
+
+      - name: Análisis SCA - Auditoría de dependencias
+        run: |
+          npm audit --prefix frontend --audit-level=high
+          npm audit --prefix backend --audit-level=high
+
+      - name: Análisis SAST - Semgrep
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: p/ci p/javascript p/nodejs
+
+      - name: Compilar Frontend (React + Vite)
         working-directory: frontend
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL || 'https://machiwis-food-api-2026.azurewebsites.net' }}
-        run: |
-          npm ci
-          npm run build
+        run: npm run build
 
-      - name: Instalar dependencias y verificar sintaxis del Backend
+      - name: Verificar sintaxis del Backend
         working-directory: backend
-        run: |
-          npm ci --omit=dev
-          node --check src/server.js
+        run: node --check src/server.js
 
       - name: Subir artefacto compilado del Frontend
         uses: actions/upload-artifact@v4
