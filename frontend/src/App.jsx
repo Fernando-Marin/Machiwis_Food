@@ -43,6 +43,23 @@ export default function App() {
               <p style={{ margin: 0, fontWeight: 'bold' }}>
                 Nuestras Redes
               </p>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', margin: '0.65rem 0' }}>
+                <a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook">
+                  <img src="/icons/facebook-svgrepo-com.svg" alt="Facebook" style={{ width: '24px', height: '24px' }} />
+                </a>
+                <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram">
+                  <img src="/icons/instagram-1-svgrepo-com.svg" alt="Instagram" style={{ width: '24px', height: '24px' }} />
+                </a>
+                <a href="https://tiktok.com" target="_blank" rel="noreferrer" aria-label="TikTok">
+                  <img src="/icons/tiktok-svgrepo-com.svg" alt="TikTok" style={{ width: '24px', height: '24px' }} />
+                </a>
+                <a href="https://google.com" target="_blank" rel="noreferrer" aria-label="Google">
+                  <img src="/icons/google-logo-svgrepo-com.svg" alt="Google" style={{ width: '24px', height: '24px' }} />
+                </a>
+                <a href="https://github.com/login" target="_blank" rel="noreferrer" aria-label="Github">
+                  <img src="/icons/google-logo-svgrepo-com.svg" alt="Google" style={{ width: '24px', height: '24px' }} />
+                </a>
+              </div>
               <p style={{ margin: 0, fontWeight: 'bold' }}>
                 Machiwis Food
               </p>
